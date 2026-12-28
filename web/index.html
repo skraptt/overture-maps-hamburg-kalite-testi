@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WG kira hesaplayıcı</title>
+<meta name="claude:search" content="Hamburg ve Berlin'de bir WG (paylaşımlı daire) odası için adil kira hesaplayan Türkçe bir araç. Daire ve oda büyüklüğü, kişi sayısı, bina yaşı ve konum sınıfı girilir; şehrin resmi Mietspiegel tablosuna göre odanın soğuk ve sıcak kirası bir aralıkla gösterilir ve ilandaki kirayla karşılaştırılır. Şehir seçimi, kırmızı başlık bandında şehir silueti, hazır örnekler ve yapışkan sonuç kartı olan bir kira hesaplayıcı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3f1,#0e0f13);--card:light-dark(#fff,#181a20);--ink:light-dark(#17191e,#eef0f3);--mute:light-dark(#5d636e,#a5abb6);--line:light-dark(#e6dedb,#2b2e37);--red:#c8102e;--redink:light-dark(#b00e28,#ff7a8a);--band:light-dark(#f6c7ce,#6a1f2b);--soft:light-dark(#fbeef0,#2a1519);--ok:light-dark(#0f7b4f,#4fd39a);--hi:light-dark(#b34700,#ffad66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.hin{max-width:1240px;margin:0 auto;padding:34px 16px 150px;position:relative;z-index:1}
+h1{font:700 clamp(32px,5.2vw,52px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 0 12px;max-width:16ch}
+header p{margin:0;max-width:56ch;font-size:17px;opacity:.95}
+header svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:120px}
+main{max-width:1240px;margin:-56px auto 0;padding:0 16px 32px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;position:relative;z-index:2}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 2px rgb(0 0 0/.06),0 10px 30px rgb(0 0 0/.08);padding:22px}
+@media(min-width:881px){#result{position:sticky;top:16px;align-self:start}}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.presets span{font-size:14px;color:var(--mute);width:100%}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--red)}
+fieldset{border:0;border-top:1px solid var(--line);margin:18px 0 0;padding:14px 0 4px}
+legend{font:700 13px Inter,sans-serif;color:var(--redink);padding:0 8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+label{display:block;font-weight:600;font-size:15px}
+.hint{display:block;font-weight:400;color:var(--mute);font-size:13px;line-height:1.4;margin-top:2px}
+.inp{display:flex;align-items:center;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:48px}
+.inp:focus-within{outline:3px solid var(--red);outline-offset:1px}
+.inp input,.inp select{flex:1;border:0;background:transparent;color:var(--ink);font:500 17px Inter,sans-serif;padding:10px 12px;min-height:46px;outline:0;width:100%}
+.inp em{font-style:normal;color:var(--mute);padding:0 12px 0 0;font-size:15px}
+.inp button{width:44px;min-height:46px;border:0;background:transparent;color:var(--ink);font:600 22px Inter,sans-serif;cursor:pointer}
+.inp input[type=number]{-moz-appearance:textfield}.inp input::-webkit-inner-spin-button{appearance:none}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg button{min-height:44px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+button:focus-visible,.chip:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;color:var(--redink);font-weight:500;min-height:32px;display:flex;align-items:center}
+.err{color:var(--redink);font-weight:600;margin:10px 0 0;min-height:1.2em}
+.rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2{font:700 20px/1.2 "Space Grotesk",Inter,sans-serif;margin:0}
+.kind{font-size:13px;font-weight:600;background:var(--soft);color:var(--redink);border-radius:999px;padding:3px 10px}
+.big{font:700 clamp(46px,8vw,68px)/1 "Space Grotesk",Inter,sans-serif;color:var(--redink);margin:14px 0 4px;letter-spacing:-.01em}
+.lead{margin:0 0 16px;color:var(--mute)}
+.lead b{color:var(--ink)}
+.chart{margin:6px 0 4px}
+.crow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.crow>span{font-size:13px;font-weight:600}
+.track{position:relative;height:30px;background:var(--bg);border-radius:6px}
+.track i{position:absolute;top:5px;bottom:5px;background:var(--band);border-radius:4px}
+.track b{position:absolute;top:1px;bottom:1px;width:4px;margin-left:-2px;border-radius:2px;background:var(--redink)}
+.mk{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--mute)}
+.axis{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;font-size:13px;color:var(--mute)}
+.axis div{position:relative;height:18px}.axis div span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis div span:first-child{transform:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:8px 0 0}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--band)}
+.legend span:nth-child(2)::before{width:4px;background:var(--redink)}
+.legend span:nth-child(3)::before{width:0;border-left:2px dashed var(--mute);border-radius:0}
+.legend span:nth-child(4)::before{width:0;border-left:3px solid var(--ink);border-radius:0}.legend span[hidden]{display:none}
+dl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px 12px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line);font-size:15px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right}
+.verdict{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--bg);font-size:15px}
+.verdict p{margin:4px 0}
+.v-ok{color:var(--ok);font-weight:700}.v-hi{color:var(--hi);font-weight:700}
+.note{margin:12px 0 0;font-size:14px;color:var(--mute);border-left:3px solid var(--red);padding:2px 0 2px 10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.info{max-width:1240px;margin:0 auto;padding:12px 16px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
+.info h3{font:700 18px/1.25 "Space Grotesk",Inter,sans-serif;margin:0 0 6px}.info p{margin:0;font-size:15px;color:var(--mute)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}.steps li{counter-increment:s;position:relative;padding-left:34px;margin:0 0 8px;font-size:15px;color:var(--mute)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:700 13px/24px Inter,sans-serif;text-align:center}
+a{color:var(--redink)}
+footer{max-width:1240px;margin:0 auto;padding:16px 16px 36px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){.track i,.track b,.mk{transition:left .25s,width .25s}}
+</style>
+</head>
+<body>
+<header>
+<div class="hin">
+<h1>Bu WG odası ne kadar etmeli?</h1>
+<p id="sub">Daireyi birkaç bilgiyle anlatın; şehrin resmi Mietspiegel tablosuna göre odanın adil kira aralığını hemen görün.</p>
+</div>
+<svg id="sky" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+</header>
+
+<main>
+<form class="card" id="f" novalidate>
+<label id="sehirl">Şehir</label>
+<div class="seg" id="sehir" role="group" aria-labelledby="sehirl" style="margin-bottom:18px"><button type="button" data-v="hamburg" aria-pressed="true">Hamburg</button><button type="button" data-v="berlin" aria-pressed="false">Berlin</button></div>
+<input id="sehirv" type="hidden" value="hamburg">
+<div class="presets" id="presets">
+<span>Hızlı başlangıç:</span>
+<button type="button" class="chip" data-p="75,14,3,1905">Altbau'da 3 kişilik WG</button>
+<button type="button" class="chip" data-p="56,18,2,1970">70'lerden 2 kişilik daire</button>
+<button type="button" class="chip" data-p="100,15,4,2005">Büyük WG, 4 kişi</button>
+</div>
+
+<fieldset><legend>Daire</legend>
+<div class="grid">
+<label for="daire">Toplam büyüklük<span class="hint">Kira sözleşmesindeki Wohnfläche</span>
+<span class="inp"><input id="daire" type="number" inputmode="decimal" min="10" step="0.5" value="75"><em>m²</em></span></label>
+<label for="kisi">Kaç kişi yaşayacak?<span class="hint">Siz dahil, toplam</span>
+<span class="inp"><button type="button" data-step="-1" aria-label="Bir kişi az">−</button><input id="kisi" type="number" inputmode="numeric" min="2" max="10" step="1" value="3" style="text-align:center"><button type="button" data-step="1" aria-label="Bir kişi fazla">+</button></span></label>
+</div>
+</fieldset>
+
+<fieldset><legend>Oda</legend>
+<div class="grid">
+<label for="oda">Sizin odanız<span class="hint">Sadece odanın kendisi</span>
+<span class="inp"><input id="oda" type="number" inputmode="decimal" min="4" step="0.5" value="14"><em>m²</em></span></label>
+<label for="yatak">Tüm yatak odaları<span class="hint">İsteğe bağlı. Boşsa hepsi sizinki kadar sayılır</span>
+<span class="inp"><input id="yatak" type="number" inputmode="decimal" min="0" step="0.5" placeholder="ör. 42"><em>m²</em></span></label>
+</div>
+</fieldset>
+
+<fieldset><legend>Bina ve konum</legend>
+<label for="yas">Bina ne zaman yapıldı?<span class="hint">Tam yılı bilmiyorsanız yaklaşık dönemi seçin</span>
+<span class="inp"><select id="yas"></select></span></label>
+<div style="margin-top:14px"><label id="lagel">Konum sınıfı<span class="hint" id="lageh"></span></label>
+<div class="seg" id="lage" role="group" aria-labelledby="lagel"></div>
+<input id="lagev" type="hidden" value="unknown">
+<details><summary>Hangisi olduğunu nasıl bulurum?</summary><span id="lagehelp"></span> Emin değilseniz "Bilmiyorum" seçin; hepsini görürsünüz.</details>
+</div>
+</fieldset>
+
+<fieldset><legend>Para</legend>
+<div class="grid">
+<label for="nk">Dairenin yan giderleri<span class="hint">İsteğe bağlı. Aylık, ısınma dahil, tüm daire</span>
+<span class="inp"><input id="nk" type="number" inputmode="decimal" min="0" step="5" placeholder="ör. 250"><em>€</em></span></label>
+<label for="teklif">İlandaki kira<span class="hint">İsteğe bağlı. Odanın aylık sıcak kirası</span>
+<span class="inp"><input id="teklif" type="number" inputmode="decimal" min="0" step="5" placeholder="ör. 550"><em>€</em></span></label>
+</div>
+</fieldset>
+<p class="err" id="err" role="alert"></p>
+</form>
+
+<section class="card" id="result" aria-live="polite">
+<div class="rh"><h2>Tahmini oda kirası</h2><span class="kind" id="kind"></span></div>
+<div class="big" id="big">–</div>
+<p class="lead" id="lead"></p>
+<div class="chart" id="chart"></div>
+<div class="legend"><span>Mietspiegel aralığı</span><span>Orta değer</span><span id="lgmk"></span><span id="lgof" hidden>İlandaki kira</span></div>
+<div id="verdict"></div>
+<dl id="dl"></dl>
+<div id="notes"></div>
+<div class="acts"><button type="button" class="btn primary" id="copy">Sonucu kopyala</button><button type="button" class="btn" id="reset">Sıfırla</button></div>
+</section>
+</main>
+
+<section class="info">
+<div><h3>Nasıl hesaplıyoruz?</h3>
+<ol class="steps">
+<li>Dairenin büyüklüğü, bina yaşı ve konumuyla şehrin Mietspiegel tablosundaki hücreyi buluruz.</li>
+<li>Odanın payı: sizin odanız + mutfak, banyo, koridor gibi ortak alanın kişi başına düşen kısmı.</li>
+<li>Bu pay, hücredeki €/m² ile çarpılır. Yan giderler girildiyse aynı oranla eklenir.</li>
+</ol></div>
+<div><h3>Neden ilanlardan düşük çıkıyor?</h3><p>Mietspiegel mevcut kiraları yansıtır, yeni ilanları değil. <span id="mktxt"></span> Aradaki fark, piyasanın ne kadar ısındığını gösterir.</p></div>
+<div><h3>Bilmeniz gerekenler</h3><p><span id="equip"></span> Mobilya, donanım ve sözleşme koşulları kirayı değiştirir. Bu bir tahmindir, hukuki değerlendirme değildir; kiranız çok yüksekse bir kiracı derneğine (Mieterverein) danışabilirsiniz.</p></div>
+</section>
+<footer id="foot"></footer>
+
+<script>
+{
+const C={"hamburg":{"name":"Hamburg","lagen":[["normal","Normal"],["gut","İyi"]],"ages":[["C","1918 ve öncesi (Altbau)",1918],["F","1919 – Haziran 1948",1948],["H","Haziran 1948 – 1960",1960],["I","1961 – 1967",1967],["K","1968 – 1977",1977],["L","1978 – 1993",1993],["M","1994 – 2010",2010],["N","2011 – 2015",2015],["O","2016 – 2020",2020],["P","2021 – 2024",2024]],"t":{"normal":{"C":[[41,10.81,13.77,17.17,0],[66,9.65,11.5,15.0,0],[91,9.16,11.57,15.61,0],[null,9.49,10.89,14.72,0]],"F":[[41,9.57,10.49,12.88,0],[66,7.95,9.34,12.41,0],[91,7.81,9.29,11.94,0],[null,8.46,11.94,13.37,0]],"H":[[41,8.52,9.46,12.42,0],[66,7.7,8.59,11.31,0],[91,7.8,8.5,11.13,0],[null,6.87,11.1,14.52,0]],"I":[[41,8.01,9.01,14.05,0],[66,7.25,7.56,10.82,0],[91,6.44,6.93,10.0,0],[null,6.92,8.0,12.49,0]],"K":[[41,8.28,10.26,14.16,0],[66,7.33,9.73,13.66,0],[91,6.25,6.76,9.48,0],[null,6.4,7.73,11.18,0]],"L":[[41,8.57,11.55,14.93,0],[66,7.69,9.33,12.91,0],[91,7.17,8.59,12.32,0],[null,6.57,8.95,11.59,0]],"M":[[41,10.17,12.23,16.37,0],[66,9.12,11.35,13.72,0],[91,8.93,10.69,13.5,0],[null,9.62,11.92,14.51,0]],"N":[[41,16.19,18.5,19.66,0],[66,12.18,15.26,18.03,0],[91,11.95,14.86,17.32,0],[null,12.22,15.17,18.32,0]],"O":[[41,13.72,16.64,18.86,0],[66,12.18,14.77,18.83,0],[91,12.18,15.28,18.44,0],[null,12.76,14.31,18.33,0]],"P":[[41,13.05,19.78,25.01,0],[66,12.0,17.41,21.15,0],[91,14.26,17.61,21.42,0],[null,13.5,17.18,20.93,0]]},"gut":{"C":[[41,6.6,13.02,15.3,0],[66,10.8,12.93,16.56,0],[91,10.97,13.62,17.04,0],[131,10.47,12.54,16.95,0],[null,10.8,12.92,16.25,0]],"F":[[41,9.44,12.01,14.4,0],[66,9.3,11.41,14.73,0],[91,8.53,11.74,16.0,0],[131,8.59,11.5,14.8,0],[null,11.52,14.23,16.82,0]],"H":[[41,9.48,13.5,16.06,0],[66,8.34,11.04,14.83,0],[91,8.44,11.42,14.96,0],[131,9.34,13.36,15.8,0],[null,12.24,13.02,17.49,1]],"I":[[41,11.06,12.89,15.66,0],[66,7.97,10.48,14.02,0],[91,7.4,9.48,13.5,0],[131,9.62,11.73,14.35,0],[null,null,null,null,0]],"K":[[41,11.48,13.46,17.67,0],[66,9.05,12.43,16.47,0],[91,7.83,11.39,15.28,0],[131,9.68,12.51,15.68,0],[null,11.55,13.04,16.24,1]],"L":[[41,9.24,13.74,16.1,0],[66,9.06,11.95,15.45,0],[91,8.62,12.04,15.92,0],[131,9.94,12.39,14.84,0],[null,11.04,14.31,17.84,1]],"M":[[41,12.02,14.19,17.11,1],[66,10.72,13.78,15.76,0],[91,10.03,13.18,16.29,0],[131,11.59,14.63,19.0,0],[null,12.06,16.0,19.31,0]],"N":[[41,14.05,15.91,19.91,1],[66,13.2,16.12,18.69,0],[91,13.63,16.07,18.44,0],[131,12.74,15.58,19.09,0],[null,15.12,18.19,21.45,0]],"O":[[41,16.77,19.37,25.04,0],[66,13.17,16.08,20.3,0],[91,13.89,16.43,20.25,0],[131,14.67,16.55,20.0,0],[null,15.96,19.14,24.59,0]],"P":[[41,null,null,null,0],[66,15.65,20.24,31.65,0],[91,13.96,18.38,24.7,0],[131,15.66,19.6,23.25,0],[null,17.43,22.34,25.46,1]]}},"market":620,"marketSrc":["WG-Gesucht, Wintersemester 2025/26","https://www.wg-gesucht.de/presse/studentische-wohnkosten/wintersemester-2025-2026"],"src":["Hamburger Mietenspiegel 2025","https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/aktuelles/pressemeldungen/mietenspiegel-2025-kaum-veraenderung-der-durchschnittsmiete-1126100","Stichtag 01.04.2025, Behörde für Stadtentwicklung und Wohnen; Mittelwert (medyan) değerleri"],"lageHelp":"Hamburg'un resmi Wohnlagenverzeichnis 2025 listesinde her sokak bölümünün sınıfı yazar (hamburg.de).","equip":"Tablo banyolu ve merkezi ısıtmalı daireler içindir."},"berlin":{"name":"Berlin","lagen":[["einfach","Basit"],["mittel","Orta"],["gut","İyi"]],"ages":[["1918","1918 ve öncesi (Altbau)",1918],["1949","1919 – 1949",1949],["1964","1950 – 1964",1964],["1972","1965 – 1972",1972],["1985W","1973 – 1985, Batı Berlin",1985],["1990W","1986 – 1990, Batı Berlin",1990],["1990O","1973 – 1990, Doğu Berlin",1990],["2001","1991 – 2001",2001],["2009","2002 – 2009",2009],["2015","2010 – 2015",2015],["2019","2016 – 2019",2019],["2024","2020 – 2024",2024]],"t":{"einfach":{"1918":[[35.0,6.53,9.58,13.43,0],[40.0,7.06,10.04,14.21,0],[45.0,7.01,9.27,12.25,0],[50.0,6.8,8.01,10.75,0],[55.0,6.13,8.01,11.33,0],[60.0,6.45,8.42,11.93,0],[65.0,5.91,8.27,11.85,0],[70.0,5.91,8.14,12.21,0],[75.0,6.24,8.46,11.65,0],[85.0,5.91,7.56,10.76,0],[120.0,5.52,7.19,10.99,0],[null,5.38,6.48,11.24,0]],"1949":[[40.0,7.25,8.58,10.43,0],[50.0,6.57,7.82,10.01,0],[60.0,6.29,7.6,9.63,0],[null,5.78,6.99,9.12,0]],"1964":[[35.0,6.64,8.07,10.23,0],[40.0,6.61,7.72,9.97,0],[55.0,6.23,7.32,9.53,0],[60.0,6.01,6.99,8.89,0],[null,5.77,6.63,8.0,0]],"1972":[[35.0,6.64,8.07,10.23,0],[40.0,6.61,7.72,9.97,0],[55.0,6.23,7.32,9.53,0],[60.0,6.01,6.99,8.89,0],[85.0,5.54,6.35,7.55,0],[null,5.45,6.05,6.97,0]],"1985W":[[35.0,6.64,8.07,10.23,0],[40.0,6.61,7.72,9.97,0],[55.0,6.23,7.32,9.53,0],[60.0,6.01,6.99,8.89,0],[70.0,6.19,7.03,9.3,0],[90.0,6.18,7.26,8.43,0],[null,5.72,6.86,8.76,0]],"1990W":[[55.0,7.05,9.07,10.93,0],[60.0,7.37,9.36,11.36,0],[65.0,6.69,9.16,11.94,0],[70.0,5.62,8.9,10.93,0],[75.0,6.59,8.92,10.19,0],[85.0,7.1,8.63,10.04,0],[95.0,5.72,8.47,9.86,0],[null,6.6,8.75,10.81,0]],"1990O":[[40.0,6.82,7.78,9.01,0],[60.0,6.07,6.67,7.6,0],[100.0,5.2,5.77,6.36,0],[null,5.11,5.6,6.0,0]],"2001":[[55.0,7.05,9.07,10.93,0],[60.0,7.37,9.36,11.36,0],[65.0,6.69,9.16,11.94,0],[70.0,5.62,8.9,10.93,0],[75.0,6.59,8.92,10.19,0],[85.0,7.1,8.63,10.04,0],[95.0,5.72,8.47,9.86,0],[null,6.6,8.75,10.81,0]],"2009":[[55.0,7.05,9.07,10.93,0],[60.0,7.37,9.36,11.36,0],[65.0,6.69,9.16,11.94,0],[70.0,5.62,8.9,10.93,0],[75.0,6.59,8.92,10.19,0],[85.0,7.1,8.63,10.04,0],[95.0,5.72,8.47,9.86,0],[null,6.6,8.75,10.81,0]],"2015":[[null,7.5,10.38,15.91,0]],"2019":[[null,9.79,12.77,18.19,0]],"2024":[[60.0,9.99,15.25,22.7,0],[80.0,9.37,15.17,18.39,0],[null,9.11,14.11,19.28,0]]},"mittel":{"1918":[[35.0,8.07,11.05,14.35,0],[40.0,8.44,11.06,15.13,0],[65.0,6.46,8.49,12.59,0],[70.0,6.45,9.0,11.7,0],[80.0,6.09,7.9,11.7,0],[90.0,6.66,8.27,11.73,0],[100.0,5.95,7.65,11.52,0],[105.0,5.95,7.87,12.63,0],[120.0,5.48,7.29,11.43,0],[null,5.75,7.56,11.21,0]],"1949":[[40.0,7.74,8.83,10.51,0],[45.0,7.03,8.28,10.38,0],[60.0,6.32,7.73,9.8,0],[null,5.9,7.3,9.55,0]],"1964":[[35.0,6.55,8.54,10.62,0],[40.0,6.6,7.78,10.49,0],[45.0,6.7,7.72,10.01,0],[null,5.9,7.08,9.25,0]],"1972":[[35.0,6.8,8.1,13.01,0],[40.0,6.6,7.78,10.49,0],[45.0,6.7,7.72,10.01,0],[null,5.77,6.65,8.74,0]],"1985W":[[35.0,6.8,8.1,13.01,0],[40.0,6.6,7.78,10.49,0],[45.0,6.7,7.72,10.01,0],[70.0,7.18,8.21,9.76,0],[85.0,6.65,8.09,10.3,0],[null,6.79,8.35,10.7,0]],"1990W":[[50.0,8.04,10.03,12.25,0],[55.0,7.98,9.61,10.76,0],[60.0,8.87,9.97,11.49,0],[65.0,7.93,9.56,12.17,0],[70.0,7.79,9.8,11.36,0],[105.0,7.18,9.22,11.31,0],[null,7.87,9.8,11.58,0]],"1990O":[[40.0,6.63,7.64,9.84,0],[60.0,5.92,6.51,7.71,0],[null,5.3,5.89,6.63,0]],"2001":[[50.0,8.04,10.03,12.25,0],[55.0,7.98,9.61,10.76,0],[60.0,8.87,9.97,11.49,0],[65.0,7.93,9.56,12.17,0],[70.0,7.79,9.8,11.36,0],[75.0,8.05,9.54,10.7,0],[105.0,7.91,9.38,10.92,0],[null,7.87,9.8,11.58,0]],"2009":[[50.0,8.04,10.03,12.25,0],[55.0,7.98,9.61,10.76,0],[60.0,8.87,9.97,11.49,0],[65.0,7.93,9.56,12.17,0],[70.0,7.79,9.8,11.36,0],[null,6.89,10.61,15.04,0]],"2015":[[70.0,9.19,12.6,17.6,0],[95.0,8.78,11.39,15.64,0],[null,9.88,12.54,18.79,0]],"2019":[[70.0,10.08,13.48,18.64,0],[95.0,10.24,14.42,17.68,0],[null,9.24,13.18,20.88,0]],"2024":[[50.0,12.52,19.04,26.81,0],[65.0,10.78,19.92,24.04,0],[95.0,12.48,17.33,22.4,0],[null,11.79,15.15,21.02,0]]},"gut":{"1918":[[35.0,7.62,11.75,16.43,0],[40.0,8.57,11.67,14.92,0],[45.0,7.2,9.54,14.4,0],[50.0,6.7,9.64,13.32,0],[60.0,6.89,9.03,13.16,0],[70.0,7.09,9.46,13.54,0],[80.0,6.25,8.97,13.66,0],[90.0,6.75,8.8,12.17,0],[110.0,6.6,8.45,12.99,0],[null,6.3,8.84,13.24,0]],"1949":[[35.0,7.19,9.47,14.79,0],[40.0,7.4,9.07,11.42,0],[45.0,6.8,8.54,11.1,0],[65.0,6.84,8.82,11.74,0],[null,6.37,8.11,11.93,0]],"1964":[[35.0,7.19,9.47,14.79,0],[40.0,7.4,9.07,11.42,0],[45.0,6.8,8.54,11.1,0],[90.0,6.07,7.56,10.92,0],[null,7.49,10.0,12.78,0]],"1972":[[35.0,7.19,9.47,14.79,0],[40.0,7.4,9.07,11.42,0],[45.0,6.8,8.54,11.1,0],[90.0,6.07,7.56,10.92,0],[null,7.49,10.0,12.78,0]],"1985W":[[50.0,6.96,9.06,11.98,0],[85.0,7.12,9.42,12.41,0],[null,7.98,10.39,13.8,0]],"1990W":[[50.0,8.33,11.13,14.96,0],[60.0,8.26,10.34,14.45,0],[65.0,8.74,10.57,12.75,0],[75.0,7.52,11.06,13.21,0],[105.0,8.4,10.63,13.96,0],[125.0,8.82,12.15,16.1,0],[null,8.07,12.9,16.77,0]],"1990O":[[40.0,7.03,7.79,9.2,0],[60.0,6.3,7.07,9.28,0],[85.0,5.51,6.18,7.23,0],[null,5.26,6.31,9.65,0]],"2001":[[50.0,8.33,11.13,14.96,0],[60.0,8.26,10.34,14.45,0],[65.0,8.74,10.57,12.75,0],[75.0,7.52,11.06,13.21,0],[105.0,8.4,10.63,13.96,0],[125.0,8.82,12.15,16.1,0],[null,8.07,12.9,16.77,0]],"2009":[[75.0,8.62,10.91,13.92,0],[105.0,7.88,11.85,16.83,0],[125.0,8.82,12.15,16.1,0],[null,8.07,12.9,16.77,0]],"2015":[[60.0,8.99,15.34,19.32,0],[85.0,9.99,15.37,17.65,0],[110.0,8.89,13.69,19.16,0],[null,11.26,15.15,17.82,0]],"2019":[[60.0,12.06,17.23,26.05,0],[85.0,12.45,18.94,23.43,0],[null,10.91,17.47,21.0,0]],"2024":[[60.0,11.31,22.59,27.84,0],[85.0,11.25,19.54,26.69,0],[null,10.28,18.42,23.49,0]]}},"market":650,"marketSrc":["WG-Gesucht, Wintersemester 2025/26","https://www.wg-gesucht.de/presse/studentische-wohnkosten/wintersemester-2025-2026"],"src":["Berliner Mietspiegeltabelle 2026","https://mietspiegel.berlin.de","Stichtag 01.09.2025, Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen; Mittelwert değerleri"],"lageHelp":"Berlin'de her adresin sınıfı resmi Mietspiegel sitesindeki sokak listesinde (Straßenverzeichnis) yazar: mietspiegel.berlin.de. 1973–1990 binalarında Doğu/Batı ayrımı, 2000 sonundaki ilçe sınırlarına göre yapılır.","equip":"Tablo, ev sahibinin tam donattığı (merkezi ısıtma, banyo ve WC içeride) daireler içindir."}};
+const SKY={hamburg:'<g fill="rgb(0 0 0/.16)"><path d="M0 120V58h40V70l18-14 18 14v18h30V64h34v56z"/><path d="M150 120V78l20-16 20 16v-8h36v50z"/><path d="M262 120V40l6-10 6 10v-6h4V18l4-14 4 14v16h4v6l6-10 6 10v80z"/><path d="M330 120V84h28V60l16-12 16 12v24h40v36z"/><path d="M470 120V72q30-16 50-4q24-22 50-4q26-18 54 2q22-12 44 0v54z"/><rect x="470" y="72" width="198" height="48"/><path d="M720 120V90h120v30z"/><path d="M760 90V20h6v70z M766 22h110v6H766z M870 28v30h4V28z"/><path d="M900 120V80l24-20 24 20v40zM960 120V70h30v50zM1000 120V86l22-18 22 18v34z"/><path d="M1060 90V30h5v60zM1065 32h90v5h-90zM1150 37v26h4V37zM1040 120V90h120v30z"/></g>',
+ berlin:'<g fill="rgb(0 0 0/.16)"><path d="M0 120V82h60V66h50v54z"/><path d="M130 120V72h26V54l13-10 13 10v18h26v48z"/><path d="M240 120V58h12V46h6V20h4V2h2v18h4v26h6v12h12v62z"/><circle cx="263" cy="30" r="11"/><path d="M320 120V84h40V70h44v50z"/><path d="M430 120V64h12V48l20-12 20 12v16h12v56z"/><path d="M520 120V76h10V60h8v-8h44v8h8v16h10v44z"/><path d="M536 52h56v-8h-56z"/><path d="M640 120V88h70V74h40v46z"/><path d="M780 120V56q20-30 40 0v64z"/><path d="M860 120V80h90v40zM970 120V68h36v52zM1030 120V86h60V72h40v48zM1140 120V78h60v42z"/></g>'};
+const $=i=>document.getElementById(i);
+const num=(x,d=0)=>x.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const val=i=>{const s=$(i).value.trim().replace(",",".");return s===""?null:Number(s)};
+const set=(i,v)=>{const e=$(i);e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let summary="",built="";
+const city=()=>C[$("sehirv").value]||C.hamburg;
+function build(){
+ const c=city(),id=$("sehirv").value;
+ if(built===id)return;built=id;
+ for(const x of $("sehir").querySelectorAll("button"))x.setAttribute("aria-pressed",x.dataset.v===id);
+ $("sky").innerHTML=SKY[id]||"";
+ $("lage").innerHTML=c.lagen.map(([v,t])=>'<button type="button" data-v="'+v+'">'+t+'</button>').join("")+'<button type="button" data-v="unknown">Bilmiyorum</button>';
+ $("lageh").textContent="Mietspiegel her sokağı "+c.lagen.map(l=>'"'+l[1].toLowerCase()+'"').join(", ").replace(/, ([^,]*)$/," ya da $1")+" konum sayar";
+ $("lagehelp").textContent=c.lageHelp;
+ const old=$("yas").value;
+ $("yas").innerHTML=c.ages.map(a=>'<option value="'+a[0]+'">'+a[1]+'</option>').join("")+'<option value="X">2025 ve sonrası</option>';
+ if([...$("yas").options].some(o=>o.value===old))$("yas").value=old;
+ if(!c.lagen.some(l=>l[0]===$("lagev").value))$("lagev").value="unknown";
+ $("lgmk").textContent=c.name+" WG ortalaması, "+c.market+" € (sıcak)";
+ $("mktxt").textContent="WG-Gesucht'a göre "+c.name+"'da bir WG odası 2025/26 kışında ortalama ~"+c.market+" € (sıcak).";
+ $("equip").textContent=c.equip;
+ $("foot").innerHTML="Kaynaklar: <a href='"+c.src[1]+"'>"+esc(c.src[0])+"</a> ("+esc(c.src[2])+"; değerler tablodan birebir) · <a href='"+c.marketSrc[1]+"'>"+esc(c.marketSrc[0])+"</a>. Açık kaynak, ticari olmayan proje.";
+}
+const ageFromYear=(c,y)=>(c.ages.find(a=>y<=a[2])||["X"])[0];
+
+function calc(){
+ build();
+ const c=city(),MARKET=c.market;
+ const daire=val("daire"),oda=val("oda"),kisi=val("kisi"),yatak=val("yatak"),nk=val("nk"),teklif=val("teklif"),age=$("yas").value,lage=$("lagev").value;
+ for(const x of $("lage").querySelectorAll("button"))x.setAttribute("aria-pressed",x.dataset.v===lage);
+ const LAGE=Object.fromEntries(c.lagen),AGE=Object.fromEntries(c.ages.map(a=>[a[0],a[1]]));
+ const e=[];
+ if(!(daire>0)||!(oda>0))e.push("Dairenin ve odanın büyüklüğünü girin.");
+ else if(oda>=daire)e.push("Oda, dairenin tamamından küçük olmalı.");
+ if(!(kisi>=2)||!Number.isInteger(kisi))e.push("WG için en az 2 kişi girin.");
+ if(yatak!==null&&daire>0&&!(yatak>=oda&&yatak<daire))e.push("Yatak odalarının toplamı sizin odanızdan büyük, daireden küçük olmalı.");
+ $("err").textContent=e.join(" ");
+ const clear=(msg)=>{$("big").textContent="–";$("lead").textContent=msg;$("kind").textContent="";for(const i of["chart","verdict","dl","notes"])$(i).innerHTML="";summary=""};
+ if(e.length)return clear("Bilgileri düzeltince sonuç burada görünecek.");
+ if(age==="X")return clear("2025 ve sonrası yapılan binalar "+c.src[0]+"'de yok, bu yüzden resmi bir değer veremiyoruz.");
+ const bed=yatak??Math.min(oda*kisi,.85*daire),common=Math.max(daire-bed,0),share=oda+common/kisi;
+ const nkr=nk===null?null:nk*share/daire,warm=nkr!==null,add=nkr??0;
+ const rows=(lage==="unknown"?c.lagen.map(l=>l[0]):[lage]).map(l=>{
+  const r=c.t[l][age].find(r=>r[0]===null||daire<r[0]);
+  return r[2]!==null?{l,m:r[2],lo:share*r[1]+add,md:share*r[2]+add,hi:share*r[3]+add,lim:r[4],kalt:share*r[2]}:{l,empty:1};
+ });
+ const ok=rows.filter(r=>!r.empty);
+ if(!ok.length)return clear("Tabloda bu daire tipi için yeterli veri yok, resmi değer verilemiyor.");
+ $("kind").textContent=warm?"sıcak kira":"soğuk kira";
+ const mds=ok.map(r=>r.md),mn=Math.min(...mds),mx=Math.max(...mds);
+ $("big").textContent=ok.length>1?"~"+num(mn)+"–"+num(mx)+" €":"~"+num(ok[0].md)+" €";
+ $("lead").innerHTML=ok.length>1?ok.map((r,i)=>"<b>"+(i?LAGE[r.l].toLocaleLowerCase("tr"):LAGE[r.l])+"</b> konumdaysa ~"+num(r.md)+" €").join(", ")+".":"Mietspiegel aralığı: <b>"+num(ok[0].lo)+"–"+num(ok[0].hi)+" €</b>";
+ const max=Math.max(MARKET,teklif||0,...ok.map(r=>r.hi))*1.1,p=x=>(x/max*100).toFixed(2)+"%";
+ const ticks=[0,200,400,600,800,1000,1200,1500].filter(t=>t<=max*.97);
+ $("chart").innerHTML=ok.map(r=>"<div class=crow><span>"+LAGE[r.l]+"</span><div class=track role=img aria-label='"+LAGE[r.l]+" konum: "+num(r.lo)+" ile "+num(r.hi)+" euro arası, orta değer "+num(r.md)+"'><i style='left:"+p(r.lo)+";width:calc("+p(r.hi)+" - "+p(r.lo)+")'></i><b style='left:"+p(r.md)+"'></b><span class=mk style='left:"+p(MARKET)+"'></span>"+(teklif?"<span class=mk style='left:"+p(teklif)+";border-left:3px solid var(--ink)'></span>":"")+"</div></div>").join("")+
+  "<div class=axis><span></span><div>"+ticks.map(t=>"<span style='left:"+p(t)+"'>"+num(t)+" €</span>").join("")+"</div></div>";
+ let v="";
+ if(teklif){
+  if(!warm)v="<div class=verdict>İlandaki sıcak kirayla karşılaştırmak için dairenin yan giderlerini de girin.</div>";
+  else v="<div class=verdict><b>İlandaki "+num(teklif)+" €</b> (siyah çizgi)"+ok.map(r=>{
+   const pre=ok.length>1?LAGE[r.l]+" konuma göre: ":"";
+   if(teklif<r.lo)return "<p>"+pre+"<span class=v-ok>aralığın altında</span>, uygun görünüyor.</p>";
+   if(teklif<=r.hi)return "<p>"+pre+"<span class=v-ok>aralığın içinde</span>, orta değerin "+num(Math.abs(teklif-r.md))+" € "+(teklif>=r.md?"üstünde":"altında")+".</p>";
+   return "<p>"+pre+"<span class=v-hi>aralığın %"+num((teklif/r.hi-1)*100)+" üstünde</span> ("+num(teklif-r.hi)+" € fazla).</p>";
+  }).join("")+"</div>";
+ }
+ $("verdict").innerHTML=v;$("lgof").hidden=!teklif;
+ $("dl").innerHTML=[["Odanın payı",num(share,1)+" m²"],["  oda + ortak alanın 1/"+kisi+"'i",num(oda,1)+" + "+num(common/kisi,1)+" m²"],
+  ...ok.map(r=>["Soğuk kira, "+LAGE[r.l].toLowerCase()+" konum","~"+num(r.kalt)+" € ("+num(r.m,2)+" €/m²)"]),
+  ...(warm?[["Yan gider payı","~"+num(nkr)+" €"]]:[]),
+  ["Tablo",c.src[0]+" · "+AGE[age]]].map(([a,b])=>"<dt>"+a+"</dt><dd>"+b+"</dd>").join("");
+ const n=[];
+ if(yatak===null)n.push("Diğer odaların sizinki kadar olduğunu varsaydık. Daha doğru sonuç için yatak odalarının toplamını girin.");
+ if(!warm)n.push("Yan giderler girilmedi, rakamlar soğuk kira. "+c.name+" ortalaması ("+MARKET+" €) ise sıcak kiradır.");
+ if(ok.some(r=>r.lim))n.push("Bu tablo hücresi 30'dan az kayda dayanıyor; güvenilirliği sınırlı.");
+ for(const r of rows)if(r.empty)n.push(LAGE[r.l]+" konum için bu daire tipinde tabloda yeterli veri yok.");
+ $("notes").innerHTML=n.map(x=>"<p class=note>"+x+"</p>").join("");
+ summary=c.name+" WG odası ("+c.src[0]+"): "+num(daire)+" m² daire, "+num(oda,1)+" m² oda, "+kisi+" kişi, "+AGE[age]+". "+
+  ok.map(r=>LAGE[r.l]+" konum: ~"+num(r.md)+" € "+(warm?"sıcak":"soğuk")+" ("+num(r.lo)+"–"+num(r.hi)+" €)").join("; ")+".";
+}
+$("sehir").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)set("sehirv",b.dataset.v)});
+$("lage").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)set("lagev",b.dataset.v)});
+$("f").addEventListener("click",ev=>{const b=ev.target.closest("[data-step]");if(!b)return;const k=(val("kisi")||2)+Number(b.dataset.step);set("kisi",Math.min(10,Math.max(2,k)))});
+$("presets").addEventListener("click",ev=>{const b=ev.target.closest("[data-p]");if(!b)return;const [d,o,k,y]=b.dataset.p.split(",");set("daire",d);set("oda",o);set("kisi",k);set("yas",ageFromYear(city(),+y));set("yatak","")});
+$("f").addEventListener("input",calc);$("f").addEventListener("change",calc);
+$("f").addEventListener("submit",e=>e.preventDefault());
+$("reset").addEventListener("click",()=>{set("daire",75);set("oda",14);set("kisi",3);set("yas",city().ages[0][0]);for(const i of["yatak","nk","teklif"])set(i,"");set("lagev","unknown")});
+$("copy").addEventListener("click",async()=>{const b=$("copy");try{await navigator.clipboard.writeText(summary);b.textContent="Kopyalandı ✓"}catch{b.textContent="Kopyalanamadı"}setTimeout(()=>b.textContent="Sonucu kopyala",1800)});
+calc();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
