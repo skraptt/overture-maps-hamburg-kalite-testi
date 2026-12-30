@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WG kira hesaplayıcı</title>
-<meta name="claude:search" content="Hamburg ve Berlin'de bir WG (paylaşımlı daire) odası için adil kira hesaplayan Türkçe bir araç. Daire ve oda büyüklüğü, kişi sayısı, bina yaşı ve konum sınıfı girilir; şehrin resmi Mietspiegel tablosuna göre odanın soğuk ve sıcak kirası bir aralıkla gösterilir ve ilandaki kirayla karşılaştırılır. Şehir seçimi, kırmızı başlık bandında şehir silueti, hazır örnekler ve yapışkan sonuç kartı olan bir kira hesaplayıcı.">
+<meta name="claude:search" content="Hamburg ve Berlin'de bir WG (paylaşımlı daire) odası için adil kira hesaplayan Türkçe bir araç. Daire ve oda büyüklüğü, kişi sayısı, bina yaşı ve konum sınıfı girilir; şehrin resmi Mietspiegel tablosuna göre odanın soğuk ve sıcak kirası bir aralıkla gösterilir ve ilandaki kirayla karşılaştırılır; odayı kiraya verenler için Almanca ilan metni de hazırlanır. Şehir seçimi, mandalina turuncusu başlık bandında şehir silueti, hazır örnekler ve yapışkan sonuç kartı olan bir kira hesaplayıcı.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f3f1,#0e0f13);--card:light-dark(#fff,#181a20);--ink:light-dark(#17191e,#eef0f3);--mute:light-dark(#5d636e,#a5abb6);--line:light-dark(#e6dedb,#2b2e37);--red:#c8102e;--redink:light-dark(#b00e28,#ff7a8a);--band:light-dark(#f6c7ce,#6a1f2b);--soft:light-dark(#fbeef0,#2a1519);--ok:light-dark(#0f7b4f,#4fd39a);--hi:light-dark(#b34700,#ffad66)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121011);--card:light-dark(#fff,#1c191a);--ink:light-dark(#1d1510,#f3eee9);--mute:light-dark(#62574f,#b3aaa2);--line:light-dark(#f1e2d6,#352d28);--red:#f58220;--onred:#1d1206;--redink:light-dark(#b34a00,#ffa25a);--band:light-dark(#fdd5b0,#6b3712);--soft:light-dark(#fff1e4,#2e1f13);--fld:light-dark(#fff8f2,#16130f);--ok:light-dark(#0f7b4f,#4fd39a);--hi:light-dark(#b34700,#ffad66)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--red);color:#fff;position:relative;overflow:hidden}
+header{background:var(--red);color:var(--onred);position:relative;overflow:hidden}
 .hin{max-width:1240px;margin:0 auto;padding:34px 16px 150px;position:relative;z-index:1}
 h1{font:700 clamp(32px,5.2vw,52px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 0 12px;max-width:16ch}
 header p{margin:0;max-width:56ch;font-size:17px;opacity:.95}
 header svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:120px}
 main{max-width:1240px;margin:-56px auto 0;padding:0 16px 32px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;position:relative;z-index:2}
 @media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border-radius:14px;box-shadow:0 1px 2px rgb(0 0 0/.06),0 10px 30px rgb(0 0 0/.08);padding:22px}
+.card{background:var(--card);border-radius:14px;border:1px solid var(--line);box-shadow:0 1px 2px rgb(120 60 0/.05),0 12px 32px rgb(120 60 0/.09);padding:22px}
 @media(min-width:881px){#result{position:sticky;top:16px;align-self:start}}
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
 .presets span{font-size:14px;color:var(--mute);width:100%}
@@ -30,15 +30,15 @@ legend{font:700 13px Inter,sans-serif;color:var(--redink);padding:0 8px 0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 label{display:block;font-weight:600;font-size:15px}
 .hint{display:block;font-weight:400;color:var(--mute);font-size:13px;line-height:1.4;margin-top:2px}
-.inp{display:flex;align-items:center;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:48px}
+.inp{display:flex;align-items:center;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--fld);min-height:48px}
 .inp:focus-within{outline:3px solid var(--red);outline-offset:1px}
 .inp input,.inp select{flex:1;border:0;background:transparent;color:var(--ink);font:500 17px Inter,sans-serif;padding:10px 12px;min-height:46px;outline:0;width:100%}
 .inp em{font-style:normal;color:var(--mute);padding:0 12px 0 0;font-size:15px}
 .inp button{width:44px;min-height:46px;border:0;background:transparent;color:var(--ink);font:600 22px Inter,sans-serif;cursor:pointer}
 .inp input[type=number]{-moz-appearance:textfield}.inp input::-webkit-inner-spin-button{appearance:none}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:6px;background:var(--fld);border:1px solid var(--line);border-radius:10px;padding:4px}
 .seg button{min-height:44px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.seg button[aria-pressed=true]{background:var(--red);color:var(--onred)}
 button:focus-visible,.chip:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;color:var(--redink);font-weight:500;min-height:32px;display:flex;align-items:center}
 .err{color:var(--redink);font-weight:600;margin:10px 0 0;min-height:1.2em}
@@ -51,7 +51,7 @@ h2{font:700 20px/1.2 "Space Grotesk",Inter,sans-serif;margin:0}
 .chart{margin:6px 0 4px}
 .crow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
 .crow>span{font-size:13px;font-weight:600}
-.track{position:relative;height:30px;background:var(--bg);border-radius:6px}
+.track{position:relative;height:30px;background:var(--soft);border-radius:6px}
 .track i{position:absolute;top:5px;bottom:5px;background:var(--band);border-radius:4px}
 .track b{position:absolute;top:1px;bottom:1px;width:4px;margin-left:-2px;border-radius:2px;background:var(--redink)}
 .mk{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--mute)}
@@ -65,17 +65,27 @@ h2{font:700 20px/1.2 "Space Grotesk",Inter,sans-serif;margin:0}
 .legend span:nth-child(4)::before{width:0;border-left:3px solid var(--ink);border-radius:0}.legend span[hidden]{display:none}
 dl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px 12px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line);font-size:15px}
 dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right}
-.verdict{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--bg);font-size:15px}
+.verdict{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px}
 .verdict p{margin:4px 0}
 .v-ok{color:var(--ok);font-weight:700}.v-hi{color:var(--hi);font-weight:700}
 .note{margin:12px 0 0;font-size:14px;color:var(--mute);border-left:3px solid var(--red);padding:2px 0 2px 10px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
-.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary{background:var(--red);border-color:var(--red);color:var(--onred)}
+#ilan{max-width:1240px;margin:0 auto 32px;padding:0 16px}
+#ilan .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}
+@media(max-width:880px){#ilan .card{grid-template-columns:minmax(0,1fr)}}
+#ilan h2{margin-bottom:4px}#ilan .lead{margin-bottom:14px}
+#ilan .grid label{margin-bottom:2px}
+textarea{display:block;width:100%;margin-top:6px;font:16px/1.5 Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--fld);color:var(--ink);resize:vertical}
+textarea:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.check{display:flex;gap:10px;align-items:center;font-weight:500;margin-top:12px;min-height:44px}.check input{width:20px;height:20px;accent-color:var(--red)}
+#adtext{white-space:pre-wrap;background:var(--fld);border:1px solid var(--line);border-radius:10px;padding:16px;font:15px/1.55 Inter,sans-serif;margin:8px 0 0;min-height:200px}
+.links{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:15px}
 .info{max-width:1240px;margin:0 auto;padding:12px 16px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
 .info h3{font:700 18px/1.25 "Space Grotesk",Inter,sans-serif;margin:0 0 6px}.info p{margin:0;font-size:15px;color:var(--mute)}
 .steps{list-style:none;margin:0;padding:0;counter-reset:s}.steps li{counter-increment:s;position:relative;padding-left:34px;margin:0 0 8px;font-size:15px;color:var(--mute)}
-.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font:700 13px/24px Inter,sans-serif;text-align:center}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--red);color:var(--onred);font:700 13px/24px Inter,sans-serif;text-align:center}
 a{color:var(--redink)}
 footer{max-width:1240px;margin:0 auto;padding:16px 16px 36px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.track i,.track b,.mk{transition:left .25s,width .25s}}
@@ -154,6 +164,32 @@ footer{max-width:1240px;margin:0 auto;padding:16px 16px 36px;font-size:13px;colo
 </section>
 </main>
 
+<section id="ilan" aria-labelledby="ilanh">
+<div class="card">
+<form id="adf" novalidate>
+<h2 id="ilanh">İlan metni oluştur</h2>
+<p class="lead">Odayı kiraya mı veriyorsunuz? Yukarıdaki bilgilerle Almanca bir ilan metni hazırlayalım; kopyalayıp WG-Gesucht'a ya da başka bir siteye yapıştırın.</p>
+<div class="grid">
+<label for="semt">Semt<span class="hint">ör. Ottensen, Neukölln</span><span class="inp"><input id="semt" type="text" autocomplete="off" placeholder="ör. Ottensen"></span></label>
+<label for="tarih">Ne zaman boşalıyor?<span class="hint">Taşınma tarihi</span><span class="inp"><input id="tarih" type="date"></span></label>
+<label for="bitis">Ne zamana kadar?<span class="hint">Boşsa süresiz</span><span class="inp"><input id="bitis" type="date"></span></label>
+<label for="adkira">İlandaki soğuk kira<span class="hint" id="adkirah">Boşsa önerilen kira kullanılır</span><span class="inp"><input id="adkira" type="number" inputmode="decimal" min="0" step="5"><em>€</em></span></label>
+</div>
+<label class="check"><input id="mobilya" type="checkbox"> Oda mobilyalı</label>
+<label for="hakkinda" style="margin-top:8px">WG hakkında<span class="hint">Kendinizi ve evi birkaç cümleyle anlatın; Almanca yazarsanız olduğu gibi eklenir</span>
+<textarea id="hakkinda" rows="4" placeholder="ör. Wir sind zwei Studierende (24, 27), kochen gern zusammen und suchen jemanden Entspanntes."></textarea></label>
+<label class="check"><input id="msnot" type="checkbox" checked> Kiranın resmi Mietspiegel'e göre hesaplandığını belirt</label>
+</form>
+<div>
+<div class="rh"><h3 style="margin:0;font-size:17px">Önizleme</h3><span class="kind">Almanca</span></div>
+<div id="adtext" aria-live="polite"></div>
+<div class="links"><button type="button" class="btn primary" id="adcopy">İlan metnini kopyala</button>
+<a href="https://www.wg-gesucht.de/" rel="noopener">WG-Gesucht'u aç ↗</a><a href="https://www.kleinanzeigen.de/" rel="noopener">Kleinanzeigen'i aç ↗</a></div>
+<p class="note">Metni kendiniz yapıştırıp ilanı kendiniz verirsiniz; bu sayfa hiçbir siteye bağlanmaz, hesabınıza ya da şifrenize erişmez.</p>
+</div>
+</div>
+</section>
+
 <section class="info">
 <div><h3>Nasıl hesaplıyoruz?</h3>
 <ol class="steps">
@@ -176,7 +212,7 @@ const num=(x,d=0)=>x.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFrac
 const val=i=>{const s=$(i).value.trim().replace(",",".");return s===""?null:Number(s)};
 const set=(i,v)=>{const e=$(i);e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-let summary="",built="";
+let summary="",built="",last=null;
 const city=()=>C[$("sehirv").value]||C.hamburg;
 function build(){
  const c=city(),id=$("sehirv").value;
@@ -209,7 +245,7 @@ function calc(){
  if(!(kisi>=2)||!Number.isInteger(kisi))e.push("WG için en az 2 kişi girin.");
  if(yatak!==null&&daire>0&&!(yatak>=oda&&yatak<daire))e.push("Yatak odalarının toplamı sizin odanızdan büyük, daireden küçük olmalı.");
  $("err").textContent=e.join(" ");
- const clear=(msg)=>{$("big").textContent="–";$("lead").textContent=msg;$("kind").textContent="";for(const i of["chart","verdict","dl","notes"])$(i).innerHTML="";summary=""};
+ const clear=(msg)=>{last=null;ad();$("big").textContent="–";$("lead").textContent=msg;$("kind").textContent="";for(const i of["chart","verdict","dl","notes"])$(i).innerHTML="";summary=""};
  if(e.length)return clear("Bilgileri düzeltince sonuç burada görünecek.");
  if(age==="X")return clear("2025 ve sonrası yapılan binalar "+c.src[0]+"'de yok, bu yüzden resmi bir değer veremiyoruz.");
  const bed=yatak??Math.min(oda*kisi,.85*daire),common=Math.max(daire-bed,0),share=oda+common/kisi;
@@ -249,6 +285,7 @@ function calc(){
  if(ok.some(r=>r.lim))n.push("Bu tablo hücresi 30'dan az kayda dayanıyor; güvenilirliği sınırlı.");
  for(const r of rows)if(r.empty)n.push(LAGE[r.l]+" konum için bu daire tipinde tabloda yeterli veri yok.");
  $("notes").innerHTML=n.map(x=>"<p class=note>"+x+"</p>").join("");
+ {const mid=ok[Math.floor((ok.length-1)/2)];last={city:c.name,src:c.src[0],daire,oda,kisi,age,kalt:mid.kalt,nkr,multi:ok.length>1,lageName:LAGE[mid.l]};ad();}
  summary=c.name+" WG odası ("+c.src[0]+"): "+num(daire)+" m² daire, "+num(oda,1)+" m² oda, "+kisi+" kişi, "+AGE[age]+". "+
   ok.map(r=>LAGE[r.l]+" konum: ~"+num(r.md)+" € "+(warm?"sıcak":"soğuk")+" ("+num(r.lo)+"–"+num(r.hi)+" €)").join("; ")+".";
 }
@@ -259,6 +296,32 @@ $("presets").addEventListener("click",ev=>{const b=ev.target.closest("[data-p]")
 $("f").addEventListener("input",calc);$("f").addEventListener("change",calc);
 $("f").addEventListener("submit",e=>e.preventDefault());
 $("reset").addEventListener("click",()=>{set("daire",75);set("oda",14);set("kisi",3);set("yas",city().ages[0][0]);for(const i of["yatak","nk","teklif"])set(i,"");set("lagev","unknown")});
+const DE={C:"Altbau (bis 1918)",F:"Baujahr 1919–1948",H:"Baujahr 1948–1960",I:"Baujahr 1961–1967",K:"Baujahr 1968–1977",L:"Baujahr 1978–1993",M:"Baujahr 1994–2010",N:"Baujahr 2011–2015",O:"Baujahr 2016–2020",P:"Baujahr 2021–2024",
+ "1918":"Altbau (bis 1918)","1949":"Baujahr 1919–1949","1964":"Baujahr 1950–1964","1972":"Baujahr 1965–1972","1985W":"Baujahr 1973–1985","1990W":"Baujahr 1986–1990","1990O":"Baujahr 1973–1990","2001":"Baujahr 1991–2001","2009":"Baujahr 2002–2009","2015":"Baujahr 2010–2015","2019":"Baujahr 2016–2019","2024":"Baujahr 2020–2024"};
+const de=(x,d=0)=>x.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dDate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?m[3]+"."+m[2]+"."+m[1]:null};
+let adt="";
+function ad(){
+ const box=$("adtext");
+ if(!last){adt="";box.textContent="Önce yukarıdaki bilgileri tamamlayın.";$("adkirah").textContent="Boşsa önerilen kira kullanılır";return}
+ const L=last,r5=x=>Math.round(x/5)*5,sug=r5(L.kalt);
+ $("adkirah").textContent="Boşsa önerilen ~"+num(sug)+" € kullanılır"+(L.multi?" ("+L.lageName.toLowerCase()+" konuma göre)":"");
+ const kalt=val("adkira")??sug,nk=L.nkr===null?null:r5(L.nkr);
+ const semt=$("semt").value.trim(),ab=dDate($("tarih").value),bis=dDate($("bitis").value),about=$("hakkinda").value.trim();
+ const lines=[
+  "Zimmer in "+L.kisi+"er-WG"+(semt?" in "+semt:"")+", "+L.city,"",
+  "Zimmer: "+de(L.oda,L.oda%1?1:0)+" m² · Wohnung: "+de(L.daire,L.daire%1?1:0)+" m²",
+  nk!==null?"Miete: "+de(kalt)+" € kalt + "+de(nk)+" € Nebenkosten = "+de(kalt+nk)+" € warm":"Miete: "+de(kalt)+" € kalt zzgl. Nebenkosten",
+  "Frei ab: "+(ab||"sofort")+(bis?", befristet bis "+bis:", unbefristet"),
+  ($("mobilya").checked?"Möbliert":"Unmöbliert")+" · "+(DE[L.age]||"")+" · "+L.kisi+" Personen insgesamt",
+ ];
+ if(about)lines.push("","Über uns:",about);
+ if($("msnot").checked)lines.push("","Die Kaltmiete orientiert sich am offiziellen Mietspiegel ("+L.src+").");
+ lines.push("","Wir freuen uns auf deine Nachricht!");
+ adt=lines.join("\n");box.textContent=adt;
+}
+$("adf").addEventListener("input",ad);$("adf").addEventListener("change",ad);$("adf").addEventListener("submit",e=>e.preventDefault());
+$("adcopy").addEventListener("click",async()=>{const b=$("adcopy");if(!adt)return;try{await navigator.clipboard.writeText(adt);b.textContent="Kopyalandı ✓"}catch{b.textContent="Kopyalanamadı"}setTimeout(()=>b.textContent="İlan metnini kopyala",1800)});
 $("copy").addEventListener("click",async()=>{const b=$("copy");try{await navigator.clipboard.writeText(summary);b.textContent="Kopyalandı ✓"}catch{b.textContent="Kopyalanamadı"}setTimeout(()=>b.textContent="Sonucu kopyala",1800)});
 calc();
 }
